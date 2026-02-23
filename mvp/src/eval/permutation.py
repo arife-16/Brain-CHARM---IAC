@@ -24,6 +24,18 @@ def permutation_test(model, X, y, groups, metric_name, n_perms=200, task='classi
     """
     print(f"Running permutation test ({n_perms} perms) on {metric_name}...")
     
+    # 0. Pre-filter NaNs globally
+    # This is crucial: if we shuffle NaNs, they will end up in different splits
+    # and might be dropped inside run_cv_regression, changing the dataset size 
+    # and breaking the permutation logic (which assumes fixed N).
+    valid_mask = ~np.isnan(y)
+    if not np.all(valid_mask):
+        n_dropped = np.sum(~valid_mask)
+        print(f"  Dropping {n_dropped} NaN targets before permutation.")
+        X = X[valid_mask]
+        y = y[valid_mask]
+        groups = groups[valid_mask]
+    
     # 1. Run on original data
     if task == 'classification':
         orig_metrics, _ = run_cv_classification(clone(model), X, y, groups)

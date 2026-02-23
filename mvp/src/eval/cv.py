@@ -23,6 +23,14 @@ def run_cv_classification(model, X, y, groups, n_splits=5):
         dict: Metrics (accuracy, roc_auc).
         pd.DataFrame: Predictions dataframe.
     """
+    # Filter NaNs in y (and corresponding X, groups)
+    valid_mask = ~np.isnan(y)
+    if not np.all(valid_mask):
+        print(f"Dropped {np.sum(~valid_mask)} samples with NaN targets (Classification).")
+        X = X[valid_mask]
+        y = y[valid_mask]
+        groups = groups[valid_mask]
+        
     # Handle small group count
     n_groups = len(np.unique(groups))
     if n_groups < n_splits:
@@ -110,6 +118,14 @@ def run_cv_regression(model, X, y, groups, n_splits=5):
         dict: Metrics (r2, mae).
         pd.DataFrame: Predictions dataframe.
     """
+    # Filter NaNs in y (and corresponding X, groups)
+    valid_mask = ~np.isnan(y)
+    if not np.all(valid_mask):
+        print(f"Dropped {np.sum(~valid_mask)} samples with NaN targets (Regression).")
+        X = X[valid_mask]
+        y = y[valid_mask]
+        groups = groups[valid_mask]
+        
     n_groups = len(np.unique(groups))
     if n_groups < n_splits:
         print(f"Warning: n_groups={n_groups} < n_splits={n_splits}. Reducing splits.")

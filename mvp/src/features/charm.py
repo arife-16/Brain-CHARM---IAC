@@ -162,4 +162,14 @@ def spectral_embed(P, k):
     Y = np.real(vecs[:, :k])
     evals = np.real(vals[:k])
     
+    # Handle short time series (T < k)
+    if Y.shape[1] < k:
+        # Pad the second dimension (columns) with zeros to match k
+        pad_width = k - Y.shape[1]
+        Y = np.pad(Y, ((0, 0), (0, pad_width)), mode='constant')
+        
+        # Also pad eigenvalues if needed
+        if len(evals) < k:
+            evals = np.pad(evals, (0, k - len(evals)), mode='constant')
+    
     return Y, evals
